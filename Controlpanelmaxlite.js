@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube & Media Control Suite (Unified)
 // @namespace    https://github.com/thatonevietnamese/media-control-suite
-// @version      1.4.2
-// @description  Unified media controls for volume, playback speed, looping and force resume.
+// @version      1.4.3
+// @description  Unified media controls with isolated UI namespace to avoid conflicts with other userscripts.
 // @updateURL    https://raw.githubusercontent.com/thatonevietnamese/control-panel-lite/refs/heads/main/Controlpanelmaxlite.js
 // @downloadURL  https://raw.githubusercontent.com/thatonevietnamese/control-panel-lite/refs/heads/main/Controlpanelmaxlite.js
 // @match        *://*/*
@@ -647,14 +647,14 @@
         : null;
 
     if (panel) {
-        panel.id = "vcp-panel";
+        panel.id = "ymcs-panel";
         panel.innerHTML = `
         <span>🔊</span>
-        <span id="vcp-status" style="display: none; font-size: 11px; color: #ff6b6b; font-style: italic; margin-left: 2px;">No active media</span>
+        <span id="ymcs-status" style="display: none; font-size: 11px; color: #ff6b6b; font-style: italic; margin-left: 2px;">No active media</span>
 
         <input
             type="range"
-            id="vcp-slider"
+            id="ymcs-slider"
             step="0.1"
             min="0"
             max="5"
@@ -663,16 +663,16 @@
 
         <input
             type="number"
-            id="vcp-vol"
+            id="ymcs-vol"
             step="0.1"
             min="0"
             max="5"
             value="${Number(settings.vol).toFixed(2)}"
         >
 
-        <div id="vcp-speed">
+        <div id="ymcs-speed">
             <button
-                id="vcp-btn-3x"
+                id="ymcs-btn-3x"
                 title="Bật/Tắt Ép Tốc độ (Mặc định 3x)"
             >
                 3x
@@ -680,7 +680,7 @@
 
             <input
                 type="number"
-                id="vcp-spd-input"
+                id="ymcs-spd-input"
                 step="0.1"
                 min="0.1"
                 max="5"
@@ -695,7 +695,7 @@
         >
             <input
                 type="checkbox"
-                id="vcp-boost"
+                id="ymcs-boost"
                 ${settings.enableBoost ? "checked" : ""}
             >
             <span>🚀</span>
@@ -704,7 +704,7 @@
         <label title="Auto Loop">
             <input
                 type="checkbox"
-                id="vcp-loop"
+                id="ymcs-loop"
                 ${settings.loop ? "checked" : ""}
             >
             <span>🔁</span>
@@ -713,19 +713,22 @@
         <label title="Force Resume (Anti-Pause)">
             <input
                 type="checkbox"
-                id="vcp-force"
+                id="ymcs-force"
                 ${settings.forceResume ? "checked" : ""}
             >
             <span>⏯️</span>
         </label>
 
-        <button id="vcp-close">×</button>
+        <button id="ymcs-close">×</button>
         `;
     }
 
     if (isTopFrame) GM_addStyle(`
-        #vcp-panel {
+        #ymcs-panel {
             position: fixed;
+            box-sizing: border-box;
+            isolation: isolate;
+            pointer-events: auto;
             bottom: 20px;
             right: 20px;
             padding: 8px 12px;
@@ -742,7 +745,13 @@
             user-select: none;
         }
 
-        #vcp-slider {
+        #ymcs-panel *,
+        #ymcs-panel *::before,
+        #ymcs-panel *::after {
+            box-sizing: border-box;
+        }
+
+        #ymcs-slider {
             width: 80px;
             height: 6px;
             appearance: none;
@@ -752,7 +761,7 @@
             outline: none;
         }
 
-        #vcp-slider::-webkit-slider-thumb {
+        #ymcs-slider::-webkit-slider-thumb {
             appearance: none;
             width: 14px;
             height: 14px;
@@ -760,7 +769,7 @@
             border-radius: 50%;
         }
 
-        #vcp-vol {
+        #ymcs-vol {
             width: 45px;
             padding: 2px;
             border: none;
@@ -771,18 +780,18 @@
             font-size: 12px;
         }
 
-        #vcp-vol.boost {
+        #ymcs-vol.boost {
             color: #ff9800;
             font-weight: bold;
         }
 
-        #vcp-speed {
+        #ymcs-speed {
             display: flex;
             align-items: center;
             gap: 4px;
         }
 
-        #vcp-speed button {
+        #ymcs-speed button {
             padding: 3px 6px;
             border: none;
             border-radius: 5px;
@@ -792,12 +801,12 @@
             font-size: 11px;
         }
 
-        #vcp-speed button.active {
+        #ymcs-speed button.active {
             background: #4CAF50;
             font-weight: bold;
         }
 
-        #vcp-spd-input {
+        #ymcs-spd-input {
             width: 42px;
             padding: 2px;
             border: 1px solid #555;
@@ -808,12 +817,12 @@
             font-size: 12px;
         }
 
-        #vcp-spd-input:disabled {
+        #ymcs-spd-input:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
 
-        #vcp-panel select {
+        #ymcs-panel select {
             background: #333;
             color: #fff;
             border: 1px solid #555;
@@ -824,30 +833,30 @@
             outline: none;
         }
 
-        #vcp-panel label {
+        #ymcs-panel label {
             cursor: pointer;
             padding: 0 3px;
             display: flex;
             align-items: center;
         }
 
-        #vcp-panel input[type="checkbox"] {
+        #ymcs-panel input[type="checkbox"] {
             display: none;
         }
 
-        #vcp-panel label span {
+        #ymcs-panel label span {
             opacity: 0.4;
             font-size: 15px;
             filter: grayscale(100%);
             transition: 0.2s;
         }
 
-        #vcp-panel input:checked + span {
+        #ymcs-panel input:checked + span {
             opacity: 1;
             filter: grayscale(0%);
         }
 
-        #vcp-close {
+        #ymcs-close {
             background: none;
             border: none;
             color: #fff;
@@ -865,15 +874,19 @@
     function mountPanel() {
         if (!isPageEnabled() || !isTopFrame || !panel) return;
 
-        const targetParent =
-            document.fullscreenElement ||
-            document.body ||
-            document.documentElement;
+        const fullscreen = document.fullscreenElement;
+        // A VIDEO/AUDIO element cannot host child UI. Keep the panel attached
+        // to the document in that case; for player/container fullscreen, mount
+        // inside the fullscreen element so it remains available there.
+        const targetParent = fullscreen &&
+            !/^(VIDEO|AUDIO)$/i.test(fullscreen.tagName)
+                ? fullscreen
+                : (document.body || document.documentElement);
 
-        if (
-            targetParent &&
-            !targetParent.contains(panel)
-        ) {
+        // Reparent when the SPA replaces <body> or fullscreen state changes.
+        // contains() alone is insufficient: the panel may still be inside an
+        // obsolete fullscreen container that is no longer the desired parent.
+        if (targetParent && panel.parentElement !== targetParent) {
             targetParent.appendChild(panel);
         }
     }
@@ -891,14 +904,14 @@
     // =========================================================
 
     const ui = panel ? {
-        status: panel.querySelector("#vcp-status"),
-        slider: panel.querySelector("#vcp-slider"),
-        vol: panel.querySelector("#vcp-vol"),
-        btn3x: panel.querySelector("#vcp-btn-3x"),
-        spdInput: panel.querySelector("#vcp-spd-input"),
-        boost: panel.querySelector("#vcp-boost"),
-        loop: panel.querySelector("#vcp-loop"),
-        force: panel.querySelector("#vcp-force")
+        status: panel.querySelector("#ymcs-status"),
+        slider: panel.querySelector("#ymcs-slider"),
+        vol: panel.querySelector("#ymcs-vol"),
+        btn3x: panel.querySelector("#ymcs-btn-3x"),
+        spdInput: panel.querySelector("#ymcs-spd-input"),
+        boost: panel.querySelector("#ymcs-boost"),
+        loop: panel.querySelector("#ymcs-loop"),
+        force: panel.querySelector("#ymcs-force")
     } : null;
 
     function saveSettings() {
@@ -1084,7 +1097,7 @@
     }
 
     if (ui) {
-        panel.querySelector("#vcp-close").onclick = () => {
+        panel.querySelector("#ymcs-close").onclick = () => {
             togglePanel(false);
         };
     }
